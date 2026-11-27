@@ -1,45 +1,52 @@
-# Rotas ATC (protótipo)
+# Radial SMA
 
-Mapa de tráfego em que você clica numa aeronave e vê a rota do plano de voo decodificada
-sobre as aerovias da AIP Brasil, com o próximo fixo, a distância e a ETA de cada ponto.
+Ferramenta para puxar **radial magnética e distância DME a partir do VOR SMA (Santa Maria)** para qualquer
+fixo, auxílio ou aeródromo publicado na AIP Brasil.
 
-> Protótipo para uso pessoal. Os dados vêm da rede IVAO (simulação). **Não usar para fins operacionais.**
+**Site:** https://marcelomro1982.github.io/rotas-atc/
 
-## Como abrir no seu computador
-
-1. Abra o PowerShell nesta pasta.
-2. Rode `node tools/serve.js`
-3. Acesse http://localhost:8080 no navegador.
+> Uso pessoal, não operacional.
 
 ## Como usar
 
-- Clique numa aeronave, ou digite o indicativo na busca e tecle Enter.
-- **Ver rota inteira** enquadra a rota completa na tela.
-- Na tabela de pontos, os fixos já sobrevoados aparecem apagados (✓) e o próximo fixo aparece destacado.
-- **Aerovias** liga ou desliga as aerovias da AIP. Os nomes aparecem a partir do zoom 7 e os fixos a partir do zoom 8.
-- **Esc** fecha o painel.
+- **Puxar radial:** digite o ponto (ex.: `KEXEL`) e tecle Enter. Aparecem a radial MAG, a distância em NM,
+  o rumo para o SMA, a radial verdadeira, as coordenadas e as aerovias do ponto.
+- **Lista de fixos:** todos os pontos publicados dentro do raio escolhido (50 a 250 NM), em ordem de distância.
+  Clique numa linha para selecionar o ponto.
+- **Rumo entre dois pontos:** informe *De* e *Para* para ver o rumo magnético, a distância e o rumo de volta.
+- **Clique no mapa:** mostra a radial e a distância de qualquer posição.
+- **Link direto:** `index.html#KEXEL` abre com o KEXEL já selecionado.
+- **Outro VOR:** `index.html?vor=PMS` usa outro auxílio como base.
 
-## Atualizar a base de navegação (a cada ciclo AIRAC)
+## Como os valores são calculados
 
-Rode `node tools/build-navdata.js`
+- A radial magnética é o rumo verdadeiro (círculo máximo) corrigido pela **declinação da estação publicada
+  no ENR 4.1** (SMA: 16° W). Isso foi conferido com os rumos MAG publicados nas aerovias W18 e Z23.
+- O rumo entre dois pontos usa a mesma declinação do VOR de referência.
+- As distâncias são horizontais, em NM. O DME real mede a distância inclinada.
 
-O script descobre sozinho a emenda em vigor no eAIP do DECEA, baixa as aerovias (ENR 3),
-os auxílios (ENR 4.1) e os fixos (ENR 4.4), e gera o arquivo `data/navdata.json`.
-Os aeroportos vêm da base pública OurAirports.
+## Rodar no seu computador
+
+Rode `node tools/serve.js` e acesse http://localhost:8080
+
+## Atualizar a base (a cada ciclo AIRAC)
+
+Rode `node tools/build-navdata.js` e publique a atualização.
+
+O script descobre sozinho a emenda em vigor no eAIP do DECEA e baixa as aerovias (ENR 3),
+os auxílios com a declinação (ENR 4.1) e os fixos (ENR 4.4). Os aeroportos vêm da base pública OurAirports.
 
 ## Estrutura
 
 | Arquivo | Função |
 |---|---|
-| `index.html`, `css/app.css` | Tela |
-| `js/app.js` | Mapa, aeronaves, painel e camada de aerovias |
-| `js/route.js` | Decodifica a rota ICAO (fixos, aerovias, coordenadas) |
-| `js/source-ivao.js` | Fonte de dados (IVAO). Para usar tráfego real, troque este arquivo por outro com a mesma função `fetchFlights()` |
+| `index.html`, `css/vor.css`, `js/vor-app.js` | Radial SMA |
+| `js/geo.js` | Cálculos de rumo, distância e declinação |
+| `mapa.html` | Mapa de rotas com dados IVAO (protótipo anterior) |
 | `data/navdata.json` | Base de navegação gerada da AIP |
-| `tools/` | Scripts para gerar a base e para o servidor local |
+| `tools/` | Script da base e servidor local |
 
-## Limitações conhecidas
+## Limitações
 
-- Só existem na base os pontos e aerovias do Brasil. Trechos no exterior aparecem em linha reta e são listados como "não encontrados".
-- SID e STAR não são desenhadas: a rota liga direto ao aeródromo.
-- O NDB fica fora da lista de auxílios quando a AIP não publica o NDB no ENR 4.1. Mesmo assim, os pontos de aerovia são sempre encontrados.
+- Os fixos terminais (SID/STAR/IAC) não estão no ENR 4.4 e por isso não aparecem.
+- Pontos com o mesmo nome em lugares diferentes: o app usa o mais próximo do VOR.

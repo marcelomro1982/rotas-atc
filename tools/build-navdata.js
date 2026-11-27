@@ -71,8 +71,12 @@ async function main() {
   // --- Auxílios (ENR 4.1)
   const navaids = {};
   const t41 = strip(await get(base + encodeURIComponent('ENR 4.1-en-GB.html'), c('ENR 4.1.html')));
-  const re41 = new RegExp('([A-Za-zÀ-ÿ\'. -]{2,40}?) (DVOR/DME|VOR/DME|DVOR|VORTAC|VOR|DME|NDB|TACAN) (?:\\([^)]*\\) )?([A-Z]{2,3}) (\\d{2,4}(?:\\.\\d+)?) ?(MHZ|KHZ).{0,80}?' + COORD, 'g');
-  for (const m of t41.matchAll(re41)) add(navaids, m[3], [dms(m[6]), dms(m[7]), m[2], cleanName(m[1])]);
+  const re41 = new RegExp('([A-Za-zÀ-ÿ\'. -]{2,40}?) (DVOR/DME|VOR/DME|DVOR|VORTAC|VOR|DME|NDB|TACAN) (?:\\((\\d+(?:\\.\\d+)?)° ?([EW])\\) )?([A-Z]{2,3}) (\\d{2,4}(?:\\.\\d+)?) ?(MHZ|KHZ).{0,80}?' + COORD, 'g');
+  // [lat, lon, tipo, nome, declinação da estação (graus, leste +), frequência]
+  for (const m of t41.matchAll(re41)) {
+    const decl = m[3] ? (m[4] === 'W' ? -m[3] : +m[3]) : null;
+    add(navaids, m[5], [dms(m[8]), dms(m[9]), m[2], cleanName(m[1]), decl, m[6] + ' ' + m[7]]);
+  }
 
   // --- Aerovias (ENR 3.x)
   const airways = {};
