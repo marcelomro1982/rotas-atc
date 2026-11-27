@@ -18,7 +18,9 @@ input, select, button { font: inherit; color: var(--text); background: var(--car
 input { flex: 1 1 90px; min-width: 0; text-transform: uppercase; font-family: ui-monospace, Consolas, monospace; }
 input::placeholder { text-transform: none; font-family: system-ui, sans-serif; }
 button { background: var(--accent); color: #04121c; border: 0; font-weight: 700; cursor: pointer; }
-.chk { color: var(--muted); font-size: 13px; cursor: pointer; margin-top: 6px; }
+button.ghost { background: transparent; color: var(--text); border: 1px solid var(--line); font-weight: 600; }
+button.ghost:hover { border-color: var(--accent); color: var(--accent); }
+.chk {color: var(--muted); font-size: 13px; cursor: pointer; margin-top: 6px; }
 
 .result { margin-top: 10px; background: var(--card); border-radius: 10px; padding: 10px 12px; }
 .result.hidden { display: none; }
@@ -40,6 +42,10 @@ tr:hover td { background: #1f2a38; }
 tr.sel td { color: var(--accent); font-weight: 700; }
 .r { text-align: right; }
 footer a { color: var(--accent); }
+.bgrow { margin-top: 10px; }
+.bgrow .lbl { margin: 0; }
+.bgrow select { flex: 1 1 auto; }
+#bgStatus { flex-basis: 100%; min-height: 1em; }
 td .k { font: 10px system-ui, sans-serif; color: var(--muted); margin-left: 4px; }
 
 /* mapa */
@@ -52,6 +58,11 @@ td .k { font: 10px system-ui, sans-serif; color: var(--muted); margin-left: 4px;
 .leaflet-tooltip.lbl-rad { color: #7c6bb8; }
 .leaflet-tooltip.lbl-sel { color: var(--accent); background: rgba(13,17,23,.85); border: 1px solid var(--accent); padding: 2px 5px; font-size: 12px; }
 .leaflet-tooltip.lbl-fix::before, .leaflet-tooltip.lbl-ring::before, .leaflet-tooltip.lbl-rad::before, .leaflet-tooltip.lbl-sel::before { display: none; }
+/* sobre a carta (fundo branco): rótulos escuros e seleção em magenta */
+body.chart .leaflet-tooltip.lbl-ring { color: #334155; font-weight: 700; }
+body.chart .leaflet-tooltip.lbl-rad { color: #5b21b6; font-weight: 800; font-size: 12px; }
+body.chart .leaflet-tooltip.lbl-fix { color: #0f172a; text-shadow: 0 0 3px #fff, 0 0 3px #fff; }
+body.chart .leaflet-tooltip.lbl-sel { color: #fff; background: #d6008f; border-color: #d6008f; }
 .leaflet-control-attribution { background: rgba(13,17,23,.7) !important; color: var(--muted) !important; }
 .leaflet-control-attribution a { color: var(--accent) !important; }
 

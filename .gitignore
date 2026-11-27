@@ -3,3 +3,4 @@ tools/cache/
 *.png
 .vercel/
 proxy/
+!data/charts/*.pdf

@@ -17,6 +17,9 @@ fixo, auxílio ou aeródromo publicado na AIP Brasil.
 - **Clique no mapa:** mostra a radial e a distância de qualquer posição.
 - **Link direto:** `index.html#KEXEL` abre com o KEXEL já selecionado.
 - **Outro VOR:** `index.html?vor=PMS` usa outro auxílio como base.
+- **Fundo:** escolha *Carta ENRC L* (inferior), *Carta ENRC H* (superior) ou *Mapa*. O app guarda a sua escolha.
+  A carta leva alguns segundos para aparecer na primeira vez (o PDF tem cerca de 4 MB).
+- **Limpar** (ou tecla Esc): apaga a seleção, os campos e as linhas desenhadas.
 
 ## Como os valores são calculados
 
@@ -36,11 +39,21 @@ Rode `node tools/build-navdata.js` e publique a atualização.
 O script descobre sozinho a emenda em vigor no eAIP do DECEA e baixa as aerovias (ENR 3),
 os auxílios com a declinação (ENR 4.1) e os fixos (ENR 4.4). Os aeroportos vêm da base pública OurAirports.
 
+## Cartas de fundo (ENRC L e H)
+
+As cartas são os PDFs do DECEA em `data/charts/` (L1–L9 e H1–H9), desenhados no navegador com o pdf.js.
+Cada carta foi georreferenciada pelos nomes dos fixos impressos nela e conferida com as coordenadas da AIP.
+O erro típico fica abaixo de 1 NM. As posições do app vêm sempre da AIP, e a carta serve só de fundo.
+
+Para trocar uma carta por uma edição nova, coloque o PDF novo com o mesmo nome em `data/charts/`.
+Se o desenho da carta mudar, o georreferenciamento (`data/charts.json`) precisa ser refeito.
+
 ## Estrutura
 
 | Arquivo | Função |
 |---|---|
 | `index.html`, `css/vor.css`, `js/vor-app.js` | Radial SMA |
+| `js/chart-layer.js`, `data/charts.json`, `data/charts/` | Cartas ENRC de fundo e georreferenciamento |
 | `js/geo.js` | Cálculos de rumo, distância e declinação |
 | `mapa.html` | Mapa de rotas com dados IVAO (protótipo anterior) |
 | `data/navdata.json` | Base de navegação gerada da AIP |

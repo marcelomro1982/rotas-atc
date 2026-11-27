@@ -12,8 +12,20 @@
 
   <aside class="panel">
     <header>
-      <h1>Radial <span id="vorId">SMA</span></h1>
+      <div class="row between">
+        <h1>Radial <span id="vorId">SMA</span></h1>
+        <button id="clear" class="ghost" title="Limpar seleção e campos (Esc)">Limpar</button>
+      </div>
       <div id="vorInfo" class="muted">carregando…</div>
+      <div class="row between bgrow">
+        <label class="lbl" for="bg">Fundo</label>
+        <select id="bg">
+          <option value="L">Carta ENRC L (inferior)</option>
+          <option value="H">Carta ENRC H (superior)</option>
+          <option value="map">Mapa</option>
+        </select>
+        <span id="bgStatus" class="muted"></span>
+      </div>
     </header>
 
     <section>
@@ -64,7 +76,10 @@
   </aside>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <script>pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';</script>
   <script src="js/geo.js"></script>
+  <script src="js/chart-layer.js"></script>
   <script src="js/vor-app.js"></script>
 </body>
 </html>

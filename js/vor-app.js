@@ -19,10 +19,30 @@
     attribution: '© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> · AIP Brasil/DECEA',
   }).addTo(map);
   const base = L.layerGroup().addTo(map);
+  const awyLayer = L.layerGroup().addTo(map);
   const fixLayer = L.layerGroup().addTo(map);
   const selLayer = L.layerGroup().addTo(map);
 
   const radialMag = (p) => G.toMag(G.trueBearing(vor, p), decl);
+
+  // ---------- fundo: cartas ENRC L / H (PDF do DECEA) ou mapa
+  let charts = [], chartLayer = null, bgMode = 'L';
+  const onChart = () => bgMode !== 'map';
+  const selColor = () => (onChart() ? '#d6008f' : '#22d3ee');
+  function setStatus(n) { $('bgStatus').textContent = n > 0 ? 'desenhando a carta…' : ''; }
+  function setBackground(mode) {
+    bgMode = mode;
+    try { localStorage.setItem('radial.bg', mode); } catch (e) { /* ok */ }
+    document.body.classList.toggle('chart', onChart());
+    if (onChart() && charts.length) {
+      const sel = charts.filter((c) => c.type === mode);
+      if (!chartLayer) chartLayer = new L.ChartLayer(sel, { zIndex: 5, onStatus: setStatus }).addTo(map);
+      else { chartLayer.setCharts(sel); if (!map.hasLayer(chartLayer)) chartLayer.addTo(map); }
+    } else if (chartLayer) { map.removeLayer(chartLayer); setStatus(0); }
+    if (onChart()) map.removeLayer(awyLayer); else awyLayer.addTo(map);
+    if (vor) { drawPoints(); if (selected) select(selected); }
+  }
+  $('bg').addEventListener('change', () => setBackground($('bg').value));
 
   // ---------- dados
   function buildIndex() {
@@ -67,8 +87,9 @@
       const lp = G.destination(vor, t, 262);
       L.tooltip({ permanent: true, direction: 'center', className: 'lbl-rad' }).setLatLng([lp.lat, lp.lon]).setContent(G.fmt3(m)).addTo(base);
     }
+    awyLayer.clearLayers();
     for (const pts of Object.values(nav.airways)) {
-      L.polyline(pts.map((w) => [w[1], w[2]]), { color: '#2f3d50', weight: 1, interactive: false }).addTo(base);
+      L.polyline(pts.map((w) => [w[1], w[2]]), { color: '#2f3d50', weight: 1, interactive: false }).addTo(awyLayer);
     }
     // símbolo do VOR (hexágono)
     const hex = [];
@@ -88,7 +109,8 @@
   function drawPoints() {
     fixLayer.clearLayers();
     const list = visiblePoints();
-    const showLbl = map.getZoom() >= 8 || list.length < 60;
+    // sobre a carta os nomes já estão impressos: rótulo só ao passar o mouse
+    const showLbl = !onChart() && (map.getZoom() >= 8 || list.length < 60);
     for (const p of list) {
       const color = p.kind === 'apt' ? '#f59e0b' : p.kind === 'nav' ? '#a78bfa' : '#94a3b8';
       const m = L.circleMarker([p.lat, p.lon], { radius: p.kind === 'fix' ? 3 : 4, color, weight: 1.5, fillColor: '#0d1117', fillOpacity: 1 })
@@ -114,8 +136,8 @@
     selected = p;
     selLayer.clearLayers();
     const rad = radialMag(p), dist = G.distNM(vor, p), tru = G.trueBearing(vor, p);
-    L.polyline([[vor.lat, vor.lon], [p.lat, p.lon]], { color: '#22d3ee', weight: 2.5 }).addTo(selLayer);
-    L.circleMarker([p.lat, p.lon], { radius: 6, color: '#22d3ee', weight: 2, fillOpacity: 0 }).addTo(selLayer);
+    L.polyline([[vor.lat, vor.lon], [p.lat, p.lon]], { color: selColor(), weight: onChart() ? 3 : 2.5 }).addTo(selLayer);
+    L.circleMarker([p.lat, p.lon], { radius: 7, color: selColor(), weight: 2.5, fillOpacity: 0 }).addTo(selLayer);
     const mid = G.destination(vor, tru, dist / 2);
     L.tooltip({ permanent: true, direction: 'center', className: 'lbl-sel' }).setLatLng([mid.lat, mid.lon])
       .setContent(`${esc(p.name)} R-${G.fmt3(rad)} / ${dist.toFixed(1)} NM`).addTo(selLayer);
@@ -153,6 +175,20 @@
   $('q').addEventListener('keydown', (e) => { if (e.key === 'Enter') doSearch(); });
   $('q').addEventListener('change', () => { if (find($('q').value)) doSearch(); });
 
+  // limpar: apaga seleção, resultados, campos e linhas desenhadas
+  function clearAll() {
+    selected = null;
+    selLayer.clearLayers();
+    ['result', 'leg'].forEach((id) => { $(id).classList.add('hidden'); $(id).innerHTML = ''; });
+    $('q').value = ''; $('to').value = ''; $('from').value = VOR_ID;
+    [...$('list').tBodies[0].rows].forEach((r) => r.classList.remove('sel'));
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ok */ }
+    map.setView([vor.lat, vor.lon], 8);
+    $('q').focus();
+  }
+  $('clear').addEventListener('click', clearAll);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') clearAll(); });
+
   // clique no mapa: radial/distância de qualquer ponto
   map.on('click', (e) => select({ name: 'PONTO', lat: e.latlng.lat, lon: e.latlng.lng, kind: 'map' }));
 
@@ -173,7 +209,7 @@
         <span>Declinação usada</span><span class="mono">${Math.abs(decl)}° ${decl < 0 ? 'W' : 'E'} (${esc(VOR_ID)})</span>
       </div>`;
     selLayer.clearLayers();
-    L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color: '#f472b6', weight: 2.5, dashArray: '6 5' }).addTo(selLayer);
+    L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color: onChart() ? '#0050d0' : '#f472b6', weight: 3, dashArray: '6 5' }).addTo(selLayer);
     const mid = G.destination(a, G.trueBearing(a, b), d / 2);
     L.tooltip({ permanent: true, direction: 'center', className: 'lbl-sel' }).setLatLng([mid.lat, mid.lon])
       .setContent(`${G.fmt3(crs)}° / ${d.toFixed(1)} NM`).addTo(selLayer);
@@ -197,6 +233,11 @@
     $('from').value = VOR_ID;
     buildIndex();
     drawBase();
+    try { charts = await (await fetch('data/charts.json')).json(); } catch (e) { charts = []; }
+    let saved = null; try { saved = localStorage.getItem('radial.bg'); } catch (e) { /* ok */ }
+    if (!window.pdfjsLib || !charts.length) saved = 'map';
+    $('bg').value = saved && ['L', 'H', 'map'].includes(saved) ? saved : 'L';
+    setBackground($('bg').value);
     map.setView([vor.lat, vor.lon], 8);
     drawPoints();
     const fromHash = () => { const p = find(decodeURIComponent(location.hash.slice(1))); if (p && p !== selected) select(p, true); };
