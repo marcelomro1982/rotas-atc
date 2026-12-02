@@ -4,7 +4,6 @@
   const $ = (id) => document.getElementById(id);
   const esc = (s) => String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const VOR_ID = (new URLSearchParams(location.search).get('vor') || 'SMA').toUpperCase();
-  const RINGS = [10, 25, 50, 100, 150, 200, 250];
   const BR = /^S[BDIJNSW][A-Z]{2}$/;
   const KIND = { fix: 'Fixo', nav: 'Auxílio', apt: 'Aeródromo', map: 'Ponto no mapa' };
 
@@ -73,20 +72,6 @@
   function drawBase() {
     base.clearLayers();
     const V = [vor.lat, vor.lon];
-    for (const nm of RINGS) {
-      const ring = [];
-      for (let t = 0; t <= 360; t += 3) { const q = G.destination(vor, t, nm); ring.push([q.lat, q.lon]); }
-      L.polyline(ring, { color: '#3b4a5e', weight: 1, dashArray: nm % 50 ? '2 6' : null, interactive: false }).addTo(base);
-      const lblPt = G.destination(vor, G.norm(360 + decl), nm); // sobre a R-360
-      L.tooltip({ permanent: true, direction: 'right', offset: [3, 0], className: 'lbl-ring' }).setLatLng([lblPt.lat, lblPt.lon]).setContent(nm + ' NM').addTo(base);
-    }
-    for (let m = 30; m <= 360; m += 30) {
-      const t = G.norm(m + decl); // magnético -> verdadeiro
-      const a = G.destination(vor, t, 5), b = G.destination(vor, t, RINGS[RINGS.length - 1]);
-      L.polyline([[a.lat, a.lon], [b.lat, b.lon]], { color: '#4c3f7a', weight: 1, interactive: false }).addTo(base);
-      const lp = G.destination(vor, t, 262);
-      L.tooltip({ permanent: true, direction: 'center', className: 'lbl-rad' }).setLatLng([lp.lat, lp.lon]).setContent(G.fmt3(m)).addTo(base);
-    }
     awyLayer.clearLayers();
     for (const pts of Object.values(nav.airways)) {
       L.polyline(pts.map((w) => [w[1], w[2]]), { color: '#2f3d50', weight: 1, interactive: false }).addTo(awyLayer);
