@@ -42,11 +42,13 @@ os auxílios com a declinação (ENR 4.1) e os fixos (ENR 4.4). Os aeroportos v�
 ## Cartas de fundo (ENRC L e H)
 
 As cartas são os PDFs do DECEA em `data/charts/` (L1–L9 e H1–H9), desenhados no navegador com o pdf.js.
-Cada carta foi georreferenciada pelos nomes dos fixos impressos nela e conferida com as coordenadas da AIP.
-O erro típico fica abaixo de 1 NM. As posições do app vêm sempre da AIP, e a carta serve só de fundo.
+Cada carta foi georreferenciada pelos **símbolos** dos fixos e VOR desenhados no PDF (o PDF do DECEA tem
+camadas com nomes como "Waypoint RNAV R" e "VORDME"), casados com as coordenadas da AIP.
+O erro típico fica abaixo de 0,3 NM. As posições do app vêm sempre da AIP, e a carta serve só de fundo.
 
 Para trocar uma carta por uma edição nova, coloque o PDF novo com o mesmo nome em `data/charts/`.
-Se o desenho da carta mudar, o georreferenciamento (`data/charts.json`) precisa ser refeito.
+Se o desenho da carta mudar, refaça o georreferenciamento (`data/charts.json`) com `tools/georef-charts.js`
+(as instruções estão no começo do arquivo).
 
 ## Estrutura
 

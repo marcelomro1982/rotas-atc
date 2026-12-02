@@ -1,6 +1,6 @@
 // Camada Leaflet que desenha as cartas ENRC (PDF do DECEA) georreferenciadas como fundo do mapa.
-// O georreferenciamento (data/charts.json) foi ajustado pelos nomes dos fixos impressos em cada carta:
-// página(x, y) = polinômio de 2º grau em (lon, lat). Cada tile do mapa é desenhado com uma transformação
+// O georreferenciamento (data/charts.json, gerado por tools/georef-charts.js) foi ajustado pelos símbolos
+// vetoriais dos fixos e VOR de cada carta: página(x, y) = polinômio de 2º/3º grau em (lon, lat). Cada tile do mapa é desenhado com uma transformação
 // afim local (em sub-células), suficiente para a curvatura da projeção da carta.
 // Cada carta é renderizada UMA vez (página inteira) e reaproveitada em todos os zooms.
 (function () {
@@ -9,9 +9,12 @@
   const KEEP = touch ? 1 : 3;      // cartas mantidas em memória
   const cache = new Map();         // id -> promise do canvas
 
-  function poly(c, coef, lon, lat) {
+  // polinômio de 2º grau (6 coeficientes) ou 3º grau (10 coeficientes)
+  function poly(c, k, lon, lat) {
     const x = lon - c[0], y = lat - c[1];
-    return coef[0] + coef[1] * x + coef[2] * y + coef[3] * x * x + coef[4] * x * y + coef[5] * y * y;
+    let v = k[0] + k[1] * x + k[2] * y + k[3] * x * x + k[4] * x * y + k[5] * y * y;
+    if (k.length >= 10) v += k[6] * x * x * x + k[7] * x * x * y + k[8] * x * y * y + k[9] * y * y * y;
+    return v;
   }
   const pageOf = (m, lat, lon) => [poly(m.c0, m.fx, lon, lat), poly(m.c0, m.fy, lon, lat)];
 
